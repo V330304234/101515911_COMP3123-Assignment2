@@ -147,19 +147,48 @@ function Dashboard() {
     } catch (error) {
         setError(error.response?.data?.message || 'Failed to delete employee');
     }
+   
+    
+
 };
+ const handlePhotoUpload = async (e, employeeId) => {
+    const file = e.target.files[0];
+
+    if (!file) {
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('photo', file);
+
+    try {
+        await API.post(`/emp/employees/${employeeId}/photo`, formData);
+
+        const response = await API.get('/emp/employees', {
+            params: {
+                search: search
+            }
+        });
+
+        setEmployees(response.data);
+        setError('');
+    } catch (error) {
+        setError(error.response?.data?.message || 'Failed to upload profile picture');
+    }
+};
+
 
     const handleLogout = () => {
         logout();
     };
 
     return (
-        <div>
+        <div className='dashboard'>
             <h1>Employee Management Dashboard</h1>
             <p>Welcome to the Employee Management System!</p>
 
             <button onClick={handleLogout}>Logout</button>
-
+        <div className='dashboard-section'>
             <h2>Add New Employee</h2>
 
             <form onSubmit={editingEmployee ? handleUpdateEmployee : handleAddEmployee}>
@@ -229,6 +258,7 @@ function Dashboard() {
                     {editingEmployee ? 'Update Employee' : 'Add Employee'}
                 </button>
             </form>
+            </div>
 
             <h2>Employee List</h2>
 
@@ -246,9 +276,11 @@ function Dashboard() {
             )}
 
             {employees.length > 0 && (
+                <div className='employee-table-container'>
                 <table border="1" cellPadding="10">
                     <thead>
                         <tr>
+                            <th>Profile Picture</th>
                             <th>First Name</th>
                             <th>Last Name</th>
                             <th>Email</th>
@@ -263,6 +295,18 @@ function Dashboard() {
                     <tbody>
                         {employees.map((employee) => (
                             <tr key={employee._id}>
+                                <td>
+                                    {employee.profile_picture ? (
+                                        <img
+                                            src={`http://localhost:8089${employee.profile_picture}`}
+                                            alt="Employee"
+                                            width="60"
+                                            height="60"
+                                        />
+                                    ) : (
+                                        'No photo'
+                                    )}
+                                </td>
                                 <td>{employee.first_name}</td>
                                 <td>{employee.last_name}</td>
                                 <td>{employee.email}</td>
@@ -272,13 +316,19 @@ function Dashboard() {
                                 <td>{employee.date_of_joining?.substring(0, 10)}</td>
                                 <td>
                                     <button onClick={() => handleEditEmployee(employee)}>Edit</button>
-                                    <button onClick={() => handleDeleteEmployee(employee._id)}>Delete</button>
+                                    <button className='delete-button' onClick={() => handleDeleteEmployee(employee._id)}>Delete</button>
+                                    <input
+                                        type="file"
+                                        accept="image/jpeg,image/png,image/webp"
+                                        onChange={(e) => handlePhotoUpload(e, employee._id)}
+                                    />
                                 </td>
 
                             </tr>
                         ))}
                     </tbody>
                 </table>
+                </div>
             )}
         </div>
     );

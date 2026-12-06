@@ -22,7 +22,11 @@ const PORT = process.env.PORT || 8089;
 
 
 app.use(logger);
-app.use(helmet());
+app.use(helmet({
+    crossOriginResourcePolicy:{
+        policy: 'cross-origin'
+    }
+}));
 app.use(cors());
 app.use(express.json());
 
