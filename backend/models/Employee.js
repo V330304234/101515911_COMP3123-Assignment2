@@ -1,3 +1,4 @@
+import { profile } from 'console';
 import mongoose from 'mongoose';
 
 const employeeSchema = new mongoose.Schema({
@@ -44,6 +45,10 @@ const employeeSchema = new mongoose.Schema({
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User',
         required: true
+    },
+    profile_picture: {
+        type: String,
+        default: ""
     }
 }, {
     timestamps: {

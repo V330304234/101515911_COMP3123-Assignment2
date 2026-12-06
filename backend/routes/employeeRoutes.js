@@ -2,6 +2,7 @@ import express from 'express';
 import Employee from '../models/Employee.js';
 import auth from '../middleware/auth.js';
 import mongoose from 'mongoose';
+import upload from '../middleware/upload.js';
 
 const router = express.Router();
 
@@ -214,5 +215,70 @@ router.post('/employees', auth, async (req, res) => {
         });
     }
 });
+
+router.post('/employees/:eid/photo', auth, async (req, res, next) => {
+    try {
+        const { eid } = req.params;
+
+        if (!mongoose.isValidObjectId(eid)) {
+            return res.status(400).json({
+                message: 'Invalid employee ID'
+            });
+        }
+
+        const employee = await Employee.findOne({
+            _id: eid,
+            user: req.userId
+        });
+
+        if (!employee) {
+            return res.status(404).json({
+                message: 'Employee not found'
+            });
+        }
+
+        req.employee = employee;
+        next();
+    } catch (error) {
+        console.error('Check employee ownership error:', error.message);
+        return res.status(500).json({
+            message: 'Server error while checking employee'
+        });
+    }
+}, (req, res, next) => {
+    upload.single('photo')(req, res, (error) => {
+        if (error) {
+            return res.status(400).json({
+                message: error.message
+            });
+        }
+        next();
+    });
+}, async (req, res) => {
+    try {
+        if (!req.file) {
+            return res.status(400).json({
+                message: 'Please upload an image'
+            });
+        }
+
+        req.employee.profile_picture = `/uploads/${req.file.filename}`;
+
+        await req.employee.save();
+
+        return res.status(200).json({
+            message: 'Profile picture uploaded successfully',
+            profile_picture: req.employee.profile_picture
+        });
+    } catch (error) {
+        console.error('Upload photo error:', error.message);
+        return res.status(500).json({
+            message: 'Server error while uploading profile picture'
+        });
+    }
+});
+
+
+
 
 export default router;
