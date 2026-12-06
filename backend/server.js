@@ -6,10 +6,14 @@ import employeeRoutes from './routes/employeeRoutes.js';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import logger from './middleware/logger.js';
+import cors from 'cors';
+
+
 
 dotenv.config();
 
 const app = express();
+
 
 
 
@@ -19,7 +23,10 @@ const PORT = process.env.PORT || 8089;
 
 app.use(logger);
 app.use(helmet());
+app.use(cors());
 app.use(express.json());
+
+app.use('/uploads',express.static('uploads'));
 
 
 const authLimiter = rateLimit({

@@ -5,11 +5,25 @@ import mongoose from 'mongoose';
 
 const router = express.Router();
 
+
 router.get('/employees', auth, async (req, res) => {
     try {
-        const employees = await Employee.find({
+        const { search } = req.query;
+
+        const query = {
             user: req.userId
-        });
+        };
+
+        if (search) {
+            query.$or = [
+                { first_name: { $regex: search, $options: 'i' } },
+                { last_name: { $regex: search, $options: 'i' } },
+                { email: { $regex: search, $options: 'i' } },
+                { department: { $regex: search, $options: 'i' } }
+            ];
+        }
+
+        const employees = await Employee.find(query);
 
         return res.status(200).json(employees);
     } catch (error) {
@@ -19,6 +33,7 @@ router.get('/employees', auth, async (req, res) => {
         });
     }
 });
+
 
 router.get('/employees/:eid', auth, async (req, res) => {
     try {
