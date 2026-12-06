@@ -1,0 +1,22 @@
+
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8089:8089"
+    env_file:
+      - ./backend/.env
+    volumes:
+      - uploads_data:/app/uploads
+      - logs_data:/app/logs
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  uploads_data:
+  logs_data:

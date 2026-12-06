@@ -20,7 +20,8 @@ router.get('/employees', auth, async (req, res) => {
                 { first_name: { $regex: search, $options: 'i' } },
                 { last_name: { $regex: search, $options: 'i' } },
                 { email: { $regex: search, $options: 'i' } },
-                { department: { $regex: search, $options: 'i' } }
+                { department: { $regex: search, $options: 'i' } },
+                { position: { $regex: search, $options: 'i' } },
             ];
         }
 
