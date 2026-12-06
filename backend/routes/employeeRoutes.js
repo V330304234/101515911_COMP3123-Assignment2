@@ -1,0 +1,203 @@
+import express from 'express';
+import Employee from '../models/Employee.js';
+import auth from '../middleware/auth.js';
+import mongoose from 'mongoose';
+
+const router = express.Router();
+
+router.get('/employees', auth, async (req, res) => {
+    try {
+        const employees = await Employee.find({
+            user: req.userId
+        });
+
+        return res.status(200).json(employees);
+    } catch (error) {
+        console.error('Get employees error:', error.message);
+        return res.status(500).json({
+            message: 'Server error while getting employees'
+        });
+    }
+});
+
+router.get('/employees/:eid', auth, async (req, res) => {
+    try {
+        const { eid } = req.params;
+
+        if (!mongoose.isValidObjectId(eid)) {
+            return res.status(400).json({
+                message: 'Invalid employee ID'
+            });
+        }
+
+        const employee = await Employee.findOne({
+            _id: eid,
+            user: req.userId
+        });
+
+        if (!employee) {
+            return res.status(404).json({
+                message: 'Employee not found'
+            });
+        }
+
+        return res.status(200).json(employee);
+    } catch (error) {
+        console.error('Get employee error:', error.message);
+        return res.status(500).json({
+            message: 'Server error while getting employee'
+        });
+    }
+});
+
+
+
+router.put('/employees/:eid', auth, async (req, res) => {
+    try {
+        const { eid } = req.params;
+
+        if (!mongoose.isValidObjectId(eid)) {
+            return res.status(400).json({
+                message: 'Invalid employee ID'
+            });
+        }
+
+        const allowedFields = [
+            'first_name',
+            'last_name',
+            'email',
+            'position',
+            'salary',
+            'date_of_joining',
+            'department'
+        ];
+
+        const updates = {};
+
+        for (const field of allowedFields) {
+            if (req.body[field] !== undefined) {
+                updates[field] = req.body[field];
+            }
+        }
+
+        if (Object.keys(updates).length === 0) {
+            return res.status(400).json({
+                message: 'Provide at least one valid field to update'
+            });
+        }
+
+        const employee = await Employee.findOneAndUpdate(
+            { _id: eid, user: req.userId },
+            updates,
+            { new: true, runValidators: true }
+        );
+
+        if (!employee) {
+            return res.status(404).json({
+                message: 'Employee not found'
+            });
+        }
+
+        return res.status(200).json(employee);
+    } catch (error) {
+        if (error.name === 'ValidationError' || error.name === 'CastError') {
+            return res.status(400).json({
+                message: 'Invalid employee information'
+            });
+        }
+
+        console.error('Update employee error:', error.message);
+        return res.status(500).json({
+            message: 'Server error while updating employee'
+        });
+    }
+});
+
+
+router.delete('/employees', auth, async (req, res) => {
+    try {
+        const { eid } = req.query;
+
+        if (!eid) {
+            return res.status(400).json({
+                message: 'Employee ID (eid) is required'
+            });
+        }
+
+        if (!mongoose.isValidObjectId(eid)) {
+            return res.status(400).json({
+                message: 'Invalid employee ID'
+            });
+        }
+
+        const employee = await Employee.findOneAndDelete({
+            _id: eid,
+            user: req.userId
+        });
+
+        if (!employee) {
+            return res.status(404).json({
+                message: 'Employee not found'
+            });
+        }
+
+        return res.status(204).send();
+    } catch (error) {
+        console.error('Delete employee error:', error.message);
+        return res.status(500).json({
+            message: 'Server error while deleting employee'
+        });
+    }
+});
+
+
+
+
+router.post('/employees', auth, async (req, res) => {
+    try {
+        const {
+            first_name,
+            last_name,
+            email,
+            position,
+            salary,
+            date_of_joining,
+            department
+        } = req.body;
+
+        if ( !first_name || !last_name || !email || !position || salary === undefined || !date_of_joining || !department) 
+            {
+            return res.status(400).json({
+                message: 'All employee fields are required'
+            });
+        }
+
+        const employee = new Employee({
+            first_name,
+            last_name,
+            email,
+            position,
+            salary,
+            date_of_joining,
+            department,
+            user: req.userId
+        });
+
+        await employee.save();
+
+        return res.status(201).json(employee);
+    } catch (error) {
+        if (error.name === 'ValidationError' || error.name === 'CastError') {
+            return res.status(400).json({
+                message: 'Invalid employee information'
+            });
+        }
+
+        console.error('Create employee error:', error.message);
+        return res.status(500).json({
+            message: 'Server error while creating employee'
+        });
+    }
+});
+
+export default router;
