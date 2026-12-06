@@ -235,6 +235,7 @@ function Dashboard() {
                     value={newEmployee.salary}
                     onChange={handleEmployeeChange}
                     required
+                    min = "0"
                 />
 
                 <input
@@ -269,7 +270,9 @@ function Dashboard() {
                 onChange={(e) => setSearch(e.target.value)}
             />
 
-            {error && <p>{error}</p>}
+            {error &&( 
+                <p className='dashboard-error'>{error}</p>
+             )}
 
             {employees.length === 0 && !error && (
                 <p>No employees found.</p>

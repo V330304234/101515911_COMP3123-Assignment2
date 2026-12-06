@@ -30,7 +30,11 @@ function Login() {
             login(response.data.token);
             navigate('/dashboard');
         } catch (error) {
-            setError(error.response?.data?.message || 'Login failed');
+            if(error.message){
+                setError(error.response?.data?.message || 'Login failed. Please try again.');
+            }else{
+                setError('Unable to connect to the server. PLease try again at a later time')
+            }
         }
     };
 

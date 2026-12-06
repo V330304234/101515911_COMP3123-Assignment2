@@ -73,3 +73,7 @@ tr:nth-child(even) {
 tr:hover{
     background-color: #f1f5f9;
 }
+.dashboard-error{
+  color: red;
+  font-weight: bold;
+}

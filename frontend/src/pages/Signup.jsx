@@ -33,7 +33,13 @@ function Signup() {
                 navigate('/login');
             }, 1000);
         } catch (error) {
-            setError(error.response?.data?.message || 'Signup failed');
+            if(error.response){
+                setError(error.response?.data?.message || 'Signup failed. Please try again');
+            }
+            else{
+                setError("Unable to connect to the server. Please try again at later time.")
+            }
+            
         }
     };
 
@@ -68,6 +74,7 @@ function Signup() {
                     value={formData.password}
                     onChange={handleChange}
                     required
+                    minLength="8"
                 />
 
                 <button type="submit">Sign Up</button>
