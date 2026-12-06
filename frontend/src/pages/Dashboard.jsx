@@ -189,7 +189,7 @@ function Dashboard() {
 
             <button onClick={handleLogout}>Logout</button>
         <div className='dashboard-section'>
-            <h2>Add New Employee</h2>
+            <h2>{editingEmployee ? 'Edit Employee' : 'Add New Employee'}</h2>
 
             <form onSubmit={editingEmployee ? handleUpdateEmployee : handleAddEmployee}>
                 <input
